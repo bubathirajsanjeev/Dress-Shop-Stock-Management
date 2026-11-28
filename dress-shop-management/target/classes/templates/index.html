@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dress Shop | Billing & Stock</title>
+  <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<header class="topbar"><div class="brand">🧵 Dress Shop Manager</div><nav><a class="active" th:href="@{/}">Dashboard & Billing</a><a th:href="@{/products}">Products & Stock</a></nav></header>
+<main class="container">
+  <section class="welcome"><div><p class="eyebrow">SHOP MANAGEMENT</p><h1>Dashboard</h1><p class="muted">Manage products, billing, discounts and stock in one place.</p></div><a class="button secondary" th:href="@{/products}">Manage products</a></section>
+  <section class="stats">
+    <article class="stat"><span>Total products</span><strong th:text="${productCount}">0</strong></article>
+    <article class="stat"><span>Low stock (5 or less)</span><strong th:text="${lowStockCount}">0</strong></article>
+    <article class="stat"><span>Today's sales</span><strong th:text="|₹ ${#numbers.formatDecimal(todaySales,1,2)}|">₹ 0.00</strong></article>
+  </section>
+  <section class="panel" id="billing">
+    <div class="panel-heading"><div><p class="eyebrow">POINT OF SALE</p><h2>Create customer bill</h2></div><span class="pill">No product images required</span></div>
+    <div class="customer-grid"><label>Customer name <input id="customerName" placeholder="Optional customer name"></label><label>Mobile number <input id="customerPhone" placeholder="Optional mobile number" maxlength="15"></label></div>
+    <div class="product-entry">
+      <label class="grow">Select dress / product
+        <select id="productSelect"><option value="">Loading products...</option></select>
+      </label>
+      <label>Quantity <input id="quantity" type="number" min="1" value="1"></label>
+      <button id="addItem" class="button primary align-end" type="button">+ Add product</button>
+    </div>
+    <div id="productInfo" class="product-info muted">Select a product to see its code, price and available stock.</div>
+    <div class="table-wrap"><table><thead><tr><th>Product</th><th>Code</th><th>Unit price</th><th>Qty</th><th>Amount</th><th></th></tr></thead><tbody id="cartRows"><tr><td colspan="6" class="empty">No products added to this bill.</td></tr></tbody></table></div>
+    <div class="bill-bottom">
+      <div class="discount-box"><label>Discount percentage<select id="discount"><option>0</option><option>5</option><option selected>10</option><option>15</option><option>20</option><option>25</option><option>30</option></select></label><label>Payment method<select id="paymentMethod"><option value="CASH">Cash</option><option value="UPI">UPI</option><option value="CARD">Card</option></select></label></div>
+      <div class="totals"><div><span>Subtotal</span><strong id="subtotal">₹0.00</strong></div><div><span>Discount</span><strong id="discountAmount">- ₹0.00</strong></div><div class="grand"><span>Grand total</span><strong id="grandTotal">₹0.00</strong></div><button id="completePayment" class="button success full">Complete payment & generate receipt</button><p class="small muted">Stock is reduced only after the bill is successfully saved as PAID.</p></div>
+    </div>
+    <div id="message" class="message" role="status"></div>
+  </section>
+  <section class="panel"><div class="panel-heading"><div><p class="eyebrow">RECENT TRANSACTIONS</p><h2>Recent bills</h2></div></div>
+    <div class="table-wrap"><table><thead><tr><th>Bill number</th><th>Customer</th><th>Date</th><th>Payment</th><th>Total</th><th>Status</th></tr></thead><tbody>
+      <tr th:each="bill : ${bills}"><td th:text="${bill.billNumber}"></td><td th:text="${bill.customerName != null ? bill.customerName : 'Walk-in customer'}"></td><td th:text="${#temporals.format(bill.createdAt,'dd-MM-yyyy HH:mm')}"></td><td th:text="${bill.paymentMethod}"></td><td th:text="|₹ ${#numbers.formatDecimal(bill.grandTotal,1,2)}|"></td><td><span class="status" th:text="${bill.paymentStatus}"></span></td></tr>
+      <tr th:if="${#lists.isEmpty(bills)}"><td colspan="6" class="empty">No bills created yet.</td></tr>
+    </tbody></table></div>
+  </section>
+</main>
+<script th:src="@{/js/billing.js}"></script>
+</body></html>
